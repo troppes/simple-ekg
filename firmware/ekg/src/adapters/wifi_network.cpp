@@ -1,4 +1,4 @@
-#include "device_network.h"
+#include "wifi_network.h"
 
 #include <ESPmDNS.h>
 #include <Preferences.h>
@@ -6,8 +6,6 @@
 #include <esp_netif.h>
 #include <esp_netif_net_stack.h>
 #include <lwip/etharp.h>
-
-#include <atomic>
 
 namespace ekg {
 namespace {
@@ -19,7 +17,6 @@ constexpr uint32_t kSearchMsPerChannel = 50;
 constexpr uint32_t kConnectTimeoutMs = 20000;
 constexpr int kRouterAttempts = 15;
 constexpr uint32_t kRouterAttemptMs = 200;
-constexpr uint32_t kRestartDelayMs = 1500;
 
 constexpr char kStorage[] = "network";
 constexpr char kNameKey[] = "wifi-name";
@@ -27,11 +24,6 @@ constexpr char kPasswordKey[] = "wifi-password";
 constexpr char kAddressKey[] = "ip-address";
 constexpr char kRouterKey[] = "ip-router";
 constexpr char kSubnetKey[] = "ip-subnet";
-
-NetworkMode mode = NetworkMode::Offline;
-std::string problem;
-std::atomic<bool> restartScheduled{false};
-std::atomic<uint32_t> restartScheduledAtMs{0};
 
 std::string load(const char* key) {
   Preferences storage;
@@ -117,42 +109,42 @@ bool openHotspot() {
 
 }  // namespace
 
-void startNetwork() {
+void WifiNetwork::start() {
   WiFi.persistent(false);
   WiFi.setHostname(kHostname);
 
   const WifiCredentials credentials = savedWifi();
   if (!credentials.name.empty()) {
     Serial.printf("# searching for Wi-Fi \"%s\"\n", credentials.name.c_str());
-    problem = connect(credentials);
-    if (problem.empty()) {
-      mode = NetworkMode::Wifi;
+    problem_ = connect(credentials);
+    if (problem_.empty()) {
+      mode_ = NetworkMode::Wifi;
     } else {
-      Serial.printf("# %s Opening the hotspot instead.\n", problem.c_str());
+      Serial.printf("# %s Opening the hotspot instead.\n", problem_.c_str());
     }
   }
-  if (mode == NetworkMode::Offline && openHotspot()) mode = NetworkMode::Hotspot;
+  if (mode_ == NetworkMode::Offline && openHotspot()) mode_ = NetworkMode::Hotspot;
 
-  if (mode != NetworkMode::Offline && MDNS.begin(kHostname)) {
+  if (mode_ != NetworkMode::Offline && MDNS.begin(kHostname)) {
     MDNS.addService("http", "tcp", 80);
   } else {
     Serial.println("# http://ekg.local is not available");
   }
 }
 
-NetworkStatus networkStatus() {
-  switch (mode) {
+NetworkStatus WifiNetwork::status() const {
+  switch (mode_) {
     case NetworkMode::Wifi:
-      return {mode, WiFi.SSID().c_str(), WiFi.localIP().toString().c_str()};
+      return {mode_, WiFi.SSID().c_str(), WiFi.localIP().toString().c_str()};
     case NetworkMode::Hotspot:
-      return {mode, kHotspotName, WiFi.softAPIP().toString().c_str(), problem};
+      return {mode_, kHotspotName, WiFi.softAPIP().toString().c_str(), problem_};
     case NetworkMode::Offline:
       break;
   }
   return {};
 }
 
-std::vector<NearbyWifi> nearbyWifis() {
+std::vector<NearbyWifi> WifiNetwork::nearbyWifis() {
   std::vector<NearbyWifi> wifis;
   const int found = WiFi.scanNetworks();
   for (int i = 0; i < found; ++i) {
@@ -162,32 +154,23 @@ std::vector<NearbyWifi> nearbyWifis() {
   return wifis;
 }
 
-WifiCredentials savedWifi() {
+WifiCredentials WifiNetwork::savedWifi() const {
   return {load(kNameKey), load(kPasswordKey), {load(kAddressKey), load(kRouterKey), load(kSubnetKey)}};
 }
 
-bool saveWifi(const WifiCredentials& credentials) {
+bool WifiNetwork::saveWifi(const WifiCredentials& credentials) {
   return store(kPasswordKey, credentials.password) && store(kAddressKey, credentials.ip.address) &&
          store(kRouterKey, credentials.ip.router) && store(kSubnetKey, credentials.ip.subnet) &&
          store(kNameKey, credentials.name);
 }
 
-bool forgetWifi() {
+bool WifiNetwork::forgetWifi() {
   Preferences storage;
   if (!storage.begin(kStorage)) return false;
   for (const char* key : {kNameKey, kPasswordKey, kAddressKey, kRouterKey, kSubnetKey}) {
     if (storage.isKey(key) && !storage.remove(key)) return false;
   }
   return true;
-}
-
-void scheduleRestart() {
-  restartScheduledAtMs = millis();
-  restartScheduled = true;
-}
-
-void restartIfScheduled() {
-  if (restartScheduled && millis() - restartScheduledAtMs >= kRestartDelayMs) ESP.restart();
 }
 
 }  // namespace ekg
