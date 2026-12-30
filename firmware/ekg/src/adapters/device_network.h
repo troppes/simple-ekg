@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "wifi_credentials.h"
+#include "../core/wifi_credentials.h"
 
 namespace ekg {
 

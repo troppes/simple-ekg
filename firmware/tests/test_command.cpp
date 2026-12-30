@@ -1,6 +1,6 @@
 #include <string>
 
-#include "../ekg/src/command.h"
+#include "../ekg/src/core/command.h"
 #include "check.h"
 
 namespace {

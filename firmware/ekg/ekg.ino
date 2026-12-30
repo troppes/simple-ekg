@@ -1,7 +1,7 @@
-#include "src/command.h"
-#include "src/device_network.h"
-#include "src/simulated_source.h"
-#include "src/web_server.h"
+#include "src/core/command.h"
+#include "src/adapters/device_network.h"
+#include "src/core/simulated_source.h"
+#include "src/adapters/web_server.h"
 
 constexpr uint32_t kSampleIntervalUs = 1000000 / ekg::kSampleRateHz;
 constexpr size_t kMaxLineLength = 80;

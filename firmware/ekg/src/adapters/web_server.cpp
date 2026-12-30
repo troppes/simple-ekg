@@ -6,7 +6,7 @@
 
 #include "device_network.h"
 #include "setup_page.h"
-#include "wifi_form.h"
+#include "../core/wifi_form.h"
 
 namespace ekg {
 namespace {

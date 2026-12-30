@@ -13,6 +13,6 @@ run_test() {
   "$build_dir/$name"
 }
 
-run_test test_simulated_source ../ekg/src/simulated_source.cpp
-run_test test_wifi_form ../ekg/src/wifi_form.cpp ../ekg/src/ip_settings.cpp ../ekg/src/wifi_credentials.cpp
-run_test test_command ../ekg/src/command.cpp ../ekg/src/simulated_source.cpp ../ekg/src/wifi_credentials.cpp
+run_test test_simulated_source ../ekg/src/core/simulated_source.cpp
+run_test test_wifi_form ../ekg/src/core/wifi_form.cpp ../ekg/src/core/ip_settings.cpp ../ekg/src/core/wifi_credentials.cpp
+run_test test_command ../ekg/src/core/command.cpp ../ekg/src/core/simulated_source.cpp ../ekg/src/core/wifi_credentials.cpp
