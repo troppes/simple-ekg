@@ -1,6 +1,6 @@
 # EKG firmware
 
-The sketch is in `ekg/`. It currently creates a **simulated** heartbeat at 250 samples per second and serves a placeholder page over Wi-Fi.
+The sketch is in `ekg/`. It currently creates a **simulated** heartbeat at 250 samples per second and shows it live on a web page over Wi-Fi.
 
 Commands are run from the repository root. See `docs/arduino-cli.md` for finding the port.
 
@@ -51,7 +51,7 @@ arduino-cli monitor -p /dev/cu.usbserial-<N> --config baudrate=115200
 
 ## Run the tests
 
-These run on the computer, without an ESP32:
+These run on the computer, without an ESP32. The tests of the live page need Node.js and are skipped without it.
 
 ```sh
 firmware/tests/run.sh
@@ -71,6 +71,7 @@ The architecture and its rules are described in `CLAUDE.md`. In `ekg/src/`:
 - `app/`: the controller, and the network interface it uses
 - `adapters/`: the parts that need the hardware
   - `wifi_network.*`: Wi-Fi, hotspot and stored network settings
-  - `web_server.*`, `setup_page.h`: the web server and setup page
+  - `web_server.*`: the web server
+  - `live_page.h`, `setup_page.h`: the web pages
   - `live_stream.*`: sends samples to the browser, described in `docs/live-stream.md`
   - `usb_console.*`: the serial monitor
