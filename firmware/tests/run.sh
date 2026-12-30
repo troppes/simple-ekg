@@ -22,3 +22,10 @@ for test in test_*.cpp; do
   c++ $flags "$test" "$build_dir"/*.o -o "$build_dir/$name"
   "$build_dir/$name"
 done
+
+if command -v node > /dev/null; then
+  echo "test_live_page"
+  node test_live_page.mjs
+else
+  echo "SKIPPED test_live_page: it needs Node.js"
+fi

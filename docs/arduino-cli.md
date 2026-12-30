@@ -25,6 +25,8 @@ arduino-cli upload -p /dev/cu.usbserial-<N> --fqbn esp32:esp32:esp32 <sketch-dir
 
 This also resets and starts running the new firmware immediately after flashing — no separate "start" step needed.
 
+The web pages are part of the firmware (`live_page.h` and `setup_page.h` in `firmware/ekg/src/adapters/`), so there are no extra files to build or upload. After changing a page, compile and upload the firmware again.
+
 ## Compile + upload in one go
 
 ```sh
