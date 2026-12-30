@@ -49,6 +49,8 @@ void testSamples() {
   check(setup.controller.samplesVisible(), "samples can be shown");
   setup.controller.handle({EventType::ToggleSamples});
   check(!setup.controller.samplesVisible(), "samples can be hidden again");
+  setup.controller.handle({EventType::ToggleSensorSamples});
+  check(setup.controller.sensorSamplesVisible() && !setup.controller.samplesVisible(), "sensor samples are shown on their own");
 }
 
 void testWifi() {

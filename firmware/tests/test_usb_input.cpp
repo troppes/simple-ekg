@@ -19,6 +19,8 @@ void testSimpleInput() {
   const auto heartRate = read("90");
   check(isEvent(heartRate, EventType::SetHeartRate) && heartRate.event.heartRate == 90, "a number sets the heart rate");
   check(isEvent(read("samples"), EventType::ToggleSamples), "samples");
+  check(isEvent(read("raw"), EventType::ToggleSensorSamples), "raw");
+  check(read("sources").type == Type::Sources, "sources");
   check(isEvent(read("forget"), EventType::ForgetWifi), "forget");
   check(read("status").type == Type::Status, "status");
   for (const char* text : {"", "999", "forget me", "Status", "unknown", " status"}) {

@@ -4,7 +4,7 @@
 
 namespace ekg {
 
-enum class EventType { SetHeartRate, ToggleSamples, SaveWifi, ForgetWifi };
+enum class EventType { SetHeartRate, ToggleSamples, ToggleSensorSamples, SaveWifi, ForgetWifi };
 
 // Something the user wants to change, no matter whether it comes from the web page or USB.
 struct Event {

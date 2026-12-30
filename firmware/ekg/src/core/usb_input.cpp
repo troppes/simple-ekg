@@ -14,8 +14,10 @@ UsbInputResult UsbInput::read(const std::string& line) {
   int heartRate = 0;
   if (parseHeartRate(line.c_str(), heartRate)) return event({EventType::SetHeartRate, heartRate});
   if (line == "samples") return event({EventType::ToggleSamples});
+  if (line == "raw") return event({EventType::ToggleSensorSamples});
   if (line == "forget") return event({EventType::ForgetWifi});
   if (line == "status") return {UsbInputResult::Type::Status};
+  if (line == "sources") return {UsbInputResult::Type::Sources};
 
   const size_t space = line.find(' ');
   const std::string name = line.substr(0, space);
@@ -28,7 +30,7 @@ UsbInputResult UsbInput::read(const std::string& line) {
     if (wifiName_.empty()) return message("enter wifi <name> first");
     return event({EventType::SaveWifi, 0, {wifiName_, argument}});
   }
-  return message("invalid, use: status, samples, wifi <name>, password <password>, forget, or a heart rate from " +
+  return message("invalid, use: status, sources, samples, raw, wifi <name>, password <password>, forget, or a heart rate from " +
                  std::to_string(kMinHeartRate) + " to " + std::to_string(kMaxHeartRate));
 }
 

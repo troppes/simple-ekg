@@ -16,6 +16,9 @@ Controller::Result Controller::handle(const Event& event) {
     case EventType::ToggleSamples:
       samplesVisible_ = !samplesVisible_;
       return {};
+    case EventType::ToggleSensorSamples:
+      sensorSamplesVisible_ = !sensorSamplesVisible_;
+      return {};
     case EventType::SaveWifi:
       return restartAfter(network_.saveWifi(event.wifi), "Could not save. Please try again.");
     case EventType::ForgetWifi:

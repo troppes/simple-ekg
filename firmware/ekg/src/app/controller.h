@@ -28,6 +28,7 @@ class Controller {
   Result handle(const Event& event);
 
   bool samplesVisible() const { return samplesVisible_; }
+  bool sensorSamplesVisible() const { return sensorSamplesVisible_; }
 
   // Becomes true a moment after a change that needs a restart, so the browser still gets its answer.
   bool restartDue() const;
@@ -40,6 +41,7 @@ class Controller {
   const Clock clock_;
   std::mutex mutex_;
   std::atomic<bool> samplesVisible_{false};
+  std::atomic<bool> sensorSamplesVisible_{false};
   std::atomic<bool> restartRequested_{false};
   std::atomic<uint32_t> restartRequestedAtMs_{0};
 };
