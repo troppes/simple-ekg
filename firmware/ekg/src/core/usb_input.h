@@ -7,7 +7,7 @@
 namespace ekg {
 
 struct UsbInputResult {
-  enum class Type { Event, Status, Message };
+  enum class Type { Event, Status, Sources, Message };
 
   Type type = Type::Message;
   Event event = {};

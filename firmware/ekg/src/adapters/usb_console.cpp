@@ -7,6 +7,18 @@ namespace {
 
 constexpr size_t kMaxLineLength = 80;
 
+const char* describe(SensorStatus status) {
+  switch (status) {
+    case SensorStatus::NotConnected:
+      return "not connected";
+    case SensorStatus::ElectrodesLoose:
+      return "connected, electrodes loose";
+    case SensorStatus::ElectrodesAttached:
+      return "connected, electrodes attached";
+  }
+  return "unknown";
+}
+
 }  // namespace
 
 void UsbConsole::poll() {
@@ -28,6 +40,9 @@ void UsbConsole::run(const std::string& line) {
     case UsbInputResult::Type::Status:
       printStatus();
       break;
+    case UsbInputResult::Type::Sources:
+      printSources();
+      break;
     case UsbInputResult::Type::Message:
       Serial.printf("# %s\n", result.message.c_str());
       break;
@@ -37,6 +52,12 @@ void UsbConsole::run(const std::string& line) {
       break;
     }
   }
+}
+
+void UsbConsole::printSources() const {
+  Serial.println("# test data: in use");
+  Serial.printf("# AD8232: %s\n", describe(sensor_.status()));
+  Serial.println("# ADS1293: not supported yet");
 }
 
 void UsbConsole::printStatus() const {

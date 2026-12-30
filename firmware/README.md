@@ -46,6 +46,8 @@ arduino-cli monitor -p /dev/cu.usbserial-<N> --config baudrate=115200
 | `status` | Shows the mode and address |
 | `wifi <name>`, then `password <password>` | Saves the Wi-Fi with an automatic IP address and restarts; use only `password` for an open network |
 | `forget` | Deletes the saved Wi-Fi and restarts |
+| `sources` | Lists the signal sources and whether the AD8232 and its electrodes are connected |
+| `raw` | Turns the raw AD8232 output on or off, for example `AD8232,2048` |
 | `samples` | Turns the sample output on or off, for example `SIMULATED,2048` |
 | `120` | Sets the simulated heart rate, from 30 to 220 |
 
@@ -65,6 +67,7 @@ The architecture and its rules are described in `CLAUDE.md`. In `ekg/src/`:
   - `signal_source.h`: the interface every signal source implements
   - `simulated_source.*`: the simulated heartbeat
   - `sample_batch.*`: numbers and groups samples, and builds the messages for the browser
+  - `sensor_status.*`: tells whether the sensor and its electrodes are connected
   - `event.h`: what the web page and USB can ask the controller to change
   - `usb_input.*`: turns typed lines into events
   - `wifi_form.*`, `wifi_credentials.*`, `ip_settings.*`: read and check the Wi-Fi settings
@@ -74,4 +77,5 @@ The architecture and its rules are described in `CLAUDE.md`. In `ekg/src/`:
   - `web_server.*`: the web server
   - `live_page.h`, `setup_page.h`: the web pages
   - `live_stream.*`: sends samples to the browser, described in `docs/live-stream.md`
+  - `ad8232.*`: the heart sensor, wired as described in `docs/ad8232.md`
   - `usb_console.*`: the serial monitor
