@@ -59,13 +59,16 @@ firmware/tests/run.sh
 
 ## Structure
 
-- `ekg/src/signal_source.h`: the interface every signal source implements
-- `ekg/src/simulated_source.*`: the simulated heartbeat
-- `ekg/src/device_network.*`: Wi-Fi, hotspot and stored network details
-- `ekg/src/wifi_credentials.*`: checks Wi-Fi details
-- `ekg/src/ip_settings.*`: checks the fixed IP address
-- `ekg/src/wifi_form.*`: reads the setup form
-- `ekg/src/web_server.*`: the web server
-- `ekg/src/setup_page.h`: the setup page
-- `ekg/src/command.*`: the serial commands
-- Code in `ekg/src/` that doesn't need the hardware stays free of Arduino includes, so it can be tested on the computer.
+The architecture and its rules are described in `CLAUDE.md`. In `ekg/src/`:
+
+- `core/`: logic without Arduino code, tested on the computer
+  - `signal_source.h`: the interface every signal source implements
+  - `simulated_source.*`: the simulated heartbeat
+  - `event.h`: what the web page and USB can ask the controller to change
+  - `usb_input.*`: turns typed lines into events
+  - `wifi_form.*`, `wifi_credentials.*`, `ip_settings.*`: read and check the Wi-Fi settings
+- `app/`: the controller, and the network interface it uses
+- `adapters/`: the parts that need the hardware
+  - `wifi_network.*`: Wi-Fi, hotspot and stored network settings
+  - `web_server.*`, `setup_page.h`: the web server and setup page
+  - `usb_console.*`: the serial monitor
