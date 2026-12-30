@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+
 #include "signal_source.h"
 
 namespace ekg {
@@ -21,7 +23,7 @@ class SimulatedSource : public SignalSource {
   int heartRate() const { return heartRate_; }
 
  private:
-  int heartRate_ = kDefaultHeartRate;
+  std::atomic<int> heartRate_{kDefaultHeartRate};  // can be changed by another task
   float beatPosition_ = 0.5f;  // 0 to 1 within a beat; the R peak is at 0
 };
 
