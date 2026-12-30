@@ -14,4 +14,5 @@ run_test() {
 }
 
 run_test test_simulated_source ../ekg/src/simulated_source.cpp
+run_test test_wifi_form ../ekg/src/wifi_form.cpp ../ekg/src/ip_settings.cpp ../ekg/src/wifi_credentials.cpp
 run_test test_command ../ekg/src/command.cpp ../ekg/src/simulated_source.cpp ../ekg/src/wifi_credentials.cpp
