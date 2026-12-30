@@ -112,6 +112,7 @@ bool openHotspot() {
 void WifiNetwork::start() {
   WiFi.persistent(false);
   WiFi.setHostname(kHostname);
+  WiFi.setSleep(false);  // power saving delays the live view by up to a second
 
   const WifiCredentials credentials = savedWifi();
   if (!credentials.name.empty()) {
