@@ -4,15 +4,9 @@
 #include <vector>
 
 #include "../ekg/src/simulated_source.h"
+#include "check.h"
 
 namespace {
-
-int failures = 0;
-
-void check(bool condition, const char* description) {
-  std::printf("%s  %s\n", condition ? "ok  " : "FAIL", description);
-  if (!condition) ++failures;
-}
 
 std::vector<int> collect(ekg::SignalSource& source, int seconds) {
   std::vector<int> samples;
@@ -86,6 +80,5 @@ int main() {
   testHeartRateChange();
   testParseHeartRate();
   testOrigin();
-  std::printf("\n%d failed\n", failures);
-  return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+  return finish();
 }
