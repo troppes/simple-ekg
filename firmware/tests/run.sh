@@ -5,14 +5,20 @@ cd "$(dirname "$0")"
 build_dir=$(mktemp -d)
 trap 'rm -rf "$build_dir"' EXIT
 
-run_test() {
-  name=$1
-  shift
-  c++ -std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all \
-    "$name.cpp" "$@" -o "$build_dir/$name"
-  "$build_dir/$name"
-}
+# Building all of core/ and app/ here also proves that they don't need Arduino code.
+sources="../ekg/src/core/*.cpp ../ekg/src/app/*.cpp"
+flags="-std=c++17 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all"
 
-run_test test_simulated_source ../ekg/src/simulated_source.cpp
-run_test test_wifi_form ../ekg/src/wifi_form.cpp ../ekg/src/ip_settings.cpp ../ekg/src/wifi_credentials.cpp
-run_test test_command ../ekg/src/command.cpp ../ekg/src/simulated_source.cpp ../ekg/src/wifi_credentials.cpp
+pids=""
+for source in $sources; do
+  c++ $flags -c "$source" -o "$build_dir/$(basename "$source" .cpp).o" &
+  pids="$pids $!"
+done
+for pid in $pids; do wait "$pid"; done
+
+for test in test_*.cpp; do
+  name=$(basename "$test" .cpp)
+  echo "$name"
+  c++ $flags "$test" "$build_dir"/*.o -o "$build_dir/$name"
+  "$build_dir/$name"
+done

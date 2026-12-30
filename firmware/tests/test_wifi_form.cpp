@@ -1,6 +1,6 @@
 #include <string>
 
-#include "../ekg/src/wifi_form.h"
+#include "../ekg/src/core/wifi_form.h"
 #include "check.h"
 
 namespace {

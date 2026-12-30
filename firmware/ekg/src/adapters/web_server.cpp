@@ -4,9 +4,8 @@
 
 #include <string>
 
-#include "device_network.h"
+#include "../core/wifi_form.h"
 #include "setup_page.h"
-#include "wifi_form.h"
 
 namespace ekg {
 namespace {
@@ -16,6 +15,13 @@ constexpr size_t kTaskStackBytes = 8192;
 
 // Browsers don't let other websites send this header, so they can't change settings.
 constexpr char kRequiredHeader[] = "X-EKG";
+
+struct Parts {
+  Controller* controller;
+  NetworkPort* network;
+};
+
+Parts parts = {};
 
 esp_err_t sendHtml(httpd_req_t* request, const char* html) {
   httpd_resp_set_type(request, "text/html; charset=utf-8");
@@ -31,6 +37,10 @@ esp_err_t sendJson(httpd_req_t* request, const std::string& json) {
 esp_err_t sendError(httpd_req_t* request, const char* status, const std::string& message) {
   httpd_resp_set_status(request, status);
   return sendJson(request, "{\"error\":" + jsonString(message) + "}");
+}
+
+esp_err_t sendResult(httpd_req_t* request, const Controller::Result& result) {
+  return result.ok ? sendJson(request, "{}") : sendError(request, "500 Internal Server Error", result.message);
 }
 
 bool comesFromOurPage(httpd_req_t* request) { return httpd_req_get_hdr_value_len(request, kRequiredHeader) > 0; }
@@ -57,7 +67,7 @@ esp_err_t getSetup(httpd_req_t* request) { return sendHtml(request, kSetupPage);
 
 esp_err_t getNetworks(httpd_req_t* request) {
   std::string json = "[";
-  for (const NearbyWifi& wifi : nearbyWifis()) {
+  for (const NearbyWifi& wifi : parts.network->nearbyWifis()) {
     if (json.size() > 1) json += ",";
     json += "{\"name\":" + jsonString(wifi.name) + ",\"signal\":" + std::to_string(wifi.signal) +
             ",\"secured\":" + (wifi.secured ? "true" : "false") + "}";
@@ -66,10 +76,10 @@ esp_err_t getNetworks(httpd_req_t* request) {
 }
 
 esp_err_t getWifi(httpd_req_t* request) {
-  const WifiCredentials saved = savedWifi();
+  const WifiCredentials saved = parts.network->savedWifi();
   return sendJson(request, "{\"name\":" + jsonString(saved.name) + ",\"address\":" + jsonString(saved.ip.address) +
                                ",\"router\":" + jsonString(saved.ip.router) + ",\"subnet\":" + jsonString(saved.ip.subnet) +
-                               ",\"problem\":" + jsonString(networkStatus().problem) + "}");
+                               ",\"problem\":" + jsonString(parts.network->status().problem) + "}");
 }
 
 esp_err_t postWifi(httpd_req_t* request) {
@@ -77,23 +87,21 @@ esp_err_t postWifi(httpd_req_t* request) {
   std::string body;
   if (!readBody(request, body)) return sendError(request, "400 Bad Request", "The form could not be read. Please try again.");
 
-  const WifiForm form = parseWifiForm(body, savedWifi());
+  const WifiForm form = parseWifiForm(body, parts.network->savedWifi());
   if (!form.error.empty()) return sendError(request, "400 Bad Request", form.error);
-  if (!saveWifi(form.credentials)) return sendError(request, "500 Internal Server Error", "Could not save. Please try again.");
-  scheduleRestart();
-  return sendJson(request, "{}");
+  return sendResult(request, parts.controller->handle({EventType::SaveWifi, 0, form.credentials}));
 }
 
 esp_err_t deleteWifi(httpd_req_t* request) {
   if (!comesFromOurPage(request)) return sendError(request, "403 Forbidden", "Please use the setup page.");
-  if (!forgetWifi()) return sendError(request, "500 Internal Server Error", "Could not delete. Please try again.");
-  scheduleRestart();
-  return sendJson(request, "{}");
+  return sendResult(request, parts.controller->handle({EventType::ForgetWifi}));
 }
 
 }  // namespace
 
-bool startWebServer() {
+bool startWebServer(Controller& controller, NetworkPort& network) {
+  parts = {&controller, &network};
+
   httpd_config_t config = HTTPD_DEFAULT_CONFIG();
   config.stack_size = kTaskStackBytes;
   httpd_handle_t server = nullptr;

@@ -3,7 +3,7 @@
 #include <cstdlib>
 #include <vector>
 
-#include "../ekg/src/simulated_source.h"
+#include "../ekg/src/core/simulated_source.h"
 #include "check.h"
 
 namespace {
