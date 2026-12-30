@@ -6,12 +6,15 @@
 
 #include "../core/wifi_form.h"
 #include "setup_page.h"
+#include "web_limits.h"
 
 namespace ekg {
 namespace {
 
 constexpr size_t kMaxFormBytes = 1024;
 constexpr size_t kTaskStackBytes = 8192;
+constexpr uint16_t kSendTimeoutSeconds = 1;
+constexpr uint16_t kMaxRoutes = 16;
 
 // Browsers don't let other websites send this header, so they can't change settings.
 constexpr char kRequiredHeader[] = "X-EKG";
@@ -99,11 +102,20 @@ esp_err_t deleteWifi(httpd_req_t* request) {
 
 }  // namespace
 
-bool startWebServer(Controller& controller, NetworkPort& network) {
+bool startWebServer(Controller& controller, NetworkPort& network, LiveStream& liveStream) {
   parts = {&controller, &network};
 
   httpd_config_t config = HTTPD_DEFAULT_CONFIG();
   config.stack_size = kTaskStackBytes;
+  config.max_open_sockets = kMaxConnections;
+  config.max_uri_handlers = kMaxRoutes;
+  config.lru_purge_enable = true;  // browsers keep unused connections open
+  config.send_wait_timeout = kSendTimeoutSeconds;
+  // Notices phones that left without closing the connection.
+  config.keep_alive_enable = true;
+  config.keep_alive_idle = 5;
+  config.keep_alive_interval = 5;
+  config.keep_alive_count = 3;
   httpd_handle_t server = nullptr;
   if (httpd_start(&server, &config) != ESP_OK) return false;
 
@@ -123,7 +135,7 @@ bool startWebServer(Controller& controller, NetworkPort& network) {
     uri.handler = route.handler;
     if (httpd_register_uri_handler(server, &uri) != ESP_OK) return false;
   }
-  return true;
+  return liveStream.start(server);
 }
 
 }  // namespace ekg
