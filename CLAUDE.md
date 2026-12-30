@@ -40,7 +40,7 @@ The firmware uses ports and adapters with one controller. Everything is under `f
 4. Sampling never waits for Wi-Fi, storage or the phone.
 5. Hardware is accessed through an interface when it needs to be swapped or tested, not by default.
 
-The queue, storage, filters and recording don't exist yet; they come with their tickets.
+Storage, filters and recording don't exist yet; they come with their tickets.
 
 ## Workflow
 

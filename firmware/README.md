@@ -64,6 +64,7 @@ The architecture and its rules are described in `CLAUDE.md`. In `ekg/src/`:
 - `core/`: logic without Arduino code, tested on the computer
   - `signal_source.h`: the interface every signal source implements
   - `simulated_source.*`: the simulated heartbeat
+  - `sample_batch.*`: numbers and groups samples, and builds the messages for the browser
   - `event.h`: what the web page and USB can ask the controller to change
   - `usb_input.*`: turns typed lines into events
   - `wifi_form.*`, `wifi_credentials.*`, `ip_settings.*`: read and check the Wi-Fi settings
@@ -71,4 +72,5 @@ The architecture and its rules are described in `CLAUDE.md`. In `ekg/src/`:
 - `adapters/`: the parts that need the hardware
   - `wifi_network.*`: Wi-Fi, hotspot and stored network settings
   - `web_server.*`, `setup_page.h`: the web server and setup page
+  - `live_stream.*`: sends samples to the browser, described in `docs/live-stream.md`
   - `usb_console.*`: the serial monitor
