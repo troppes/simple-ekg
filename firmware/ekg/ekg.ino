@@ -107,6 +107,7 @@ void setup() {
 
 void loop() {
   readCommands();
+  ekg::restartIfScheduled();
 
   if (static_cast<int32_t>(micros() - nextSampleAtUs) < 0) return;
   nextSampleAtUs += kSampleIntervalUs;
