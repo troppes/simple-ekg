@@ -5,6 +5,7 @@
 #include <string>
 
 #include "../core/wifi_form.h"
+#include "live_page.h"
 #include "setup_page.h"
 #include "web_limits.h"
 
@@ -61,10 +62,7 @@ bool readBody(httpd_req_t* request, std::string& body) {
   return true;
 }
 
-esp_err_t getIndex(httpd_req_t* request) {
-  return sendHtml(request, "<!doctype html><meta name=viewport content='width=device-width'><title>EKG</title>"
-                           "<p>simple-ekg is running</p><p><a href=/setup>Wi-Fi setup</a></p>");
-}
+esp_err_t getIndex(httpd_req_t* request) { return sendHtml(request, kLivePage); }
 
 esp_err_t getSetup(httpd_req_t* request) { return sendHtml(request, kSetupPage); }
 
